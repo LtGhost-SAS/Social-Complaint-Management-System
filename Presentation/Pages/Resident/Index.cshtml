@@ -1,0 +1,78 @@
+
+@page
+@{
+    ViewData["Title"] = "Resident Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Resident Dashboard</h2>
+        <p class="text-muted">Manage and track your complaints.</p>
+    </div>
+    <a asp-page="/Resident/SubmitComplaint" class="btn btn-primary">
+        + Submit Complaint
+    </a>
+</div>
+
+<div class="card shadow-sm p-3">
+    <h5 class="mb-3">My Complaints</h5>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                </tr>
+            </thead>
+            <tbody id="complaintList">
+                <tr><td colspan="5" class="text-center">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p id="message" class="text-danger"></p>
+</div>
+
+@section Scripts {
+    <script>
+        async function loadComplaints() {
+            const response = await fetch("/api/complaint");
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.href = "/Account/Login";
+                return;
+            }
+
+            const list = document.getElementById("complaintList");
+
+            if (!response.ok) {
+                list.innerHTML = '<tr><td colspan="5">Unable to load complaints.</td></tr>';
+                return;
+            }
+
+            const complaints = await response.json();
+            list.innerHTML = "";
+
+            if (complaints.length === 0) {
+                list.innerHTML = '<tr><td colspan="5" class="text-center">No complaints found.</td></tr>';
+                return;
+            }
+
+            complaints.forEach(c => {
+                list.innerHTML += `
+                    <tr>
+                        <td>${c.complaintId}</td>
+                        <td>${c.title}</td>
+                        <td>${c.departmentName}</td>
+                        <td>${c.status}</td>
+                        <td>${c.priority}</td>
+                    </tr>`;
+            });
+        }
+
+        loadComplaints();
+    </script>
+}

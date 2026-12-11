@@ -1,0 +1,41 @@
+@page
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4 fw-bold">Community Complaint Management System</h1>
+    <p class="lead mt-3">
+        Report community problems and track their resolution.
+    </p>
+
+    <div class="mt-4">
+        <a asp-page="/Account/Login" class="btn btn-primary btn-lg me-2">
+            Login
+        </a>
+        <a asp-page="/Account/Register" class="btn btn-outline-primary btn-lg">
+            Register
+        </a>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <h5>Submit Complaints</h5>
+            <p>Report road damage, traffic problems and other community issues.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <h5>Track Progress</h5>
+            <p>Check the current status of your submitted complaints.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <h5>Resolve Issues</h5>
+            <p>Departments and staff can manage and resolve complaints.</p>
+        </div>
+    </div>
+</div>

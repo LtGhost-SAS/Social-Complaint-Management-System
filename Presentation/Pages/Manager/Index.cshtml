@@ -1,0 +1,140 @@
+
+@page
+@{
+    ViewData["Title"] = "Manager Dashboard";
+}
+
+<div class="mb-4">
+    <h2>Department Manager Dashboard</h2>
+    <p class="text-muted">Manage complaints from your department.</p>
+</div>
+
+<div class="card shadow-sm p-3">
+    <h5 class="mb-3">Department Complaints</h5>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Resident</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Assigned Staff</th>
+                </tr>
+            </thead>
+            <tbody id="complaintList">
+                <tr>
+                    <td colspan="7" class="text-center">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p id="message" class="mt-2"></p>
+</div>
+
+<div class="card shadow-sm p-4 mt-4">
+    <h5 class="mb-3">Assign Complaint</h5>
+
+    <form id="assignForm">
+        <div class="mb-3">
+            <label class="form-label">Complaint ID</label>
+            <input type="number" id="complaintId" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Staff User ID</label>
+            <input type="number" id="staffId" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Deadline</label>
+            <input type="datetime-local" id="deadline" class="form-control" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Assign Complaint</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        async function loadComplaints() {
+            const response = await fetch("/api/complaint");
+            const list = document.getElementById("complaintList");
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.href = "/Account/Login";
+                return;
+            }
+
+            if (!response.ok) {
+                list.innerHTML = '<tr><td colspan="7">Unable to load complaints.</td></tr>';
+                return;
+            }
+
+            const complaints = await response.json();
+            list.innerHTML = "";
+
+            if (complaints.length === 0) {
+                list.innerHTML = '<tr><td colspan="7" class="text-center">No complaints found.</td></tr>';
+                return;
+            }
+
+            complaints.forEach(c => {
+                const row = document.createElement("tr");
+
+                [
+                    c.complaintId,
+                    c.title,
+                    c.userName,
+                    c.categoryName,
+                    c.status,
+                    c.priority,
+                    c.assignedStaffName || "Not Assigned"
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+                });
+
+                list.appendChild(row);
+            });
+        }
+
+        document.getElementById("assignForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const complaintId = document.getElementById("complaintId").value;
+            const staffId = document.getElementById("staffId").value;
+            const deadline = document.getElementById("deadline").value;
+
+            const response = await fetch(`/api/complaint/${complaintId}/assign`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    assignedStaffId: parseInt(staffId),
+                    deadline: deadline
+                })
+            });
+
+            const message = document.getElementById("message");
+
+            if (response.ok) {
+                message.className = "text-success mt-2";
+                message.innerText = "Complaint assigned successfully!";
+                document.getElementById("assignForm").reset();
+                loadComplaints();
+            } else {
+                message.className = "text-danger mt-2";
+                message.innerText = await response.text();
+            }
+        });
+
+        loadComplaints();
+    </script>
+}
