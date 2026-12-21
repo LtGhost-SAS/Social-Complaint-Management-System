@@ -13,7 +13,6 @@ public class Department
     [StringLength(500)]
     public string? Description { get; set; }
 
-    // Navigation Properties
     public ICollection<User> Users { get; set; }
         = new List<User>();
 

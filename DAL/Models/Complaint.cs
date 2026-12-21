@@ -28,7 +28,6 @@ public class Complaint
 
     public DateTime? Deadline { get; set; }
 
-    // Foreign Keys
     public int UserId { get; set; }
 
     public int CategoryId { get; set; }
@@ -37,7 +36,6 @@ public class Complaint
 
     public int? AssignedStaffId { get; set; }
 
-    // Navigation Properties
     public User User { get; set; } = null!;
 
     public Category Category { get; set; } = null!;

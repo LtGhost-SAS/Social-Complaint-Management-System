@@ -13,7 +13,6 @@ public class Category
     [StringLength(500)]
     public string? Description { get; set; }
 
-    // Navigation Property
     public ICollection<Complaint> Complaints { get; set; }
         = new List<Complaint>();
 }

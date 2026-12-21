@@ -24,7 +24,6 @@ public class User
 
     public int? DepartmentId { get; set; }
 
-    // Navigation Properties
     public Department? Department { get; set; }
 
     public ICollection<Complaint> SubmittedComplaints { get; set; }
